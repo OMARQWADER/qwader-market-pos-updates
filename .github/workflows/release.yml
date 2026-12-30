@@ -1,0 +1,47 @@
+name: Release Qwader Market POS
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps
+      - name: Set release version
+        shell: pwsh
+        run: |
+          if ("${{ github.event.inputs.version }}") {
+            npm version "${{ github.event.inputs.version }}" --no-git-tag-version
+          }
+      - name: Build and publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run desktop:package:installer -- --publish always
+      - name: Publish content manifest
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GROCERY_POS_CONTENT_VERSION: ${{ github.ref_name }}
+          GROCERY_POS_CONTENT_BASE_URL: https://github.com/OMARQWADER/qwader-market-pos-updates/releases/download/${{ github.ref_name }}
+          GROCERY_POS_RELEASE_DIR: release/content
+        run: |
+          npm run release:content
+          gh release upload "${{ github.ref_name }}" release/content/manifest.json release/content/content-${{ github.ref_name }}.zip --clobber

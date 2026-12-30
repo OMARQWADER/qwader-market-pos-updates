@@ -1,0 +1,1 @@
+ALTER TABLE `sales` ADD `taxFils` int DEFAULT 0 NOT NULL;

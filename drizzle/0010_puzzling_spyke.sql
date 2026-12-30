@@ -1,0 +1,2 @@
+ALTER TABLE `expenses` ADD `paymentSource` enum('register','owner_pocket') DEFAULT 'register' NOT NULL;--> statement-breakpoint
+ALTER TABLE `purchases` ADD `paymentSource` enum('register','owner_pocket') DEFAULT 'register' NOT NULL;
